@@ -34,7 +34,7 @@ public class FaqDropdownTest {
     void faqItemOpensItsAnswer(int index) {
         mainPage.openFaqAnswer(index);
         assertTrue(mainPage.isFaqAnswerVisible(index),
-                "После клика по вопросу " + index + " должен показаться текст ответа");
+                "После клика по вопросу  " + index + " должен показаться текст ответа");
     }
 
     @AfterEach

@@ -24,7 +24,6 @@ public class MainPage {
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-    // Заголовок страницы
     @FindBy(tagName = "h1")
     private WebElement pageTitle;
 
