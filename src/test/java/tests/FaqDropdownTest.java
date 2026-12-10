@@ -30,11 +30,11 @@ public class FaqDropdownTest {
             "2",
             "3"
     })
-    @org.junit.jupiter.api.DisplayName("Стрелочка вопроса открывает текст ответа")
+    @org.junit.jupiter.api.DisplayName(" Стрелочка вопроса открывает текст ответа")
     void faqItemOpensItsAnswer(int index) {
         mainPage.openFaqAnswer(index);
         assertTrue(mainPage.isFaqAnswerVisible(index),
-                "После клика по вопросу  " + index + " должен показаться текст ответа");
+                "После клика по вопросу   " + index + " должен показаться текст ответа");
     }
 
     @AfterEach

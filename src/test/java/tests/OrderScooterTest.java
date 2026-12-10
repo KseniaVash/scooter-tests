@@ -30,14 +30,14 @@ public class OrderScooterTest {
             "Мария, Ветрова, пр-т Мира 15 кв 7, +79004445566"
     })
     @DisplayName("Заказ самоката через верхнюю кнопку")
-    void orderViaTopButton(String name, String surname, String address, String phone) {
+    void orderViaTopButton(String name, String surname, String  address, String phone) {
         mainPage.clickOrderTop();
         mainPage.fillOrderForm(name, surname, address, phone);
         mainPage.confirmOrder();
 
         OrderModal modal = new OrderModal(driver);
         assertTrue(modal.isSuccessDisplayed(),
-                "Должно появиться всплывающее окно об успешном создании заказа");
+                "Должно появиться всплывающее  окно об успешном создании заказа");
     }
 
     @ParameterizedTest
@@ -46,22 +46,22 @@ public class OrderScooterTest {
             "Мария, Ветрова, пр-т Мира 15 кв 7, +79004445566"
     })
     @DisplayName("Заказ самоката через нижнюю кнопку")
-    void orderViaBottomButton(String name, String surname, String address, String phone) {
+    void orderViaBottomButton(String name, String surname,  String address, String phone) {
         mainPage.clickOrderBottom();
         mainPage.fillOrderForm(name, surname, address, phone);
         mainPage.confirmOrder();
 
         OrderModal modal = new OrderModal(driver);
         assertTrue(modal.isSuccessDisplayed(),
-                "Должно появиться всплывающее окно об успешном создании заказа");
+                "Должно появиться всплывающее  окно об успешном создании заказа");
     }
 
     @Test
-    @Disabled("Известный баг в Chrome: заказ не оформляется. Воспроизводится только в Chrome.")
-    @DisplayName("Заказ в Chrome — отключён до исправления бага (баг найден автотестом)")
+    @Disabled("Известный баг в Chrome: заказ не  оформляется. Воспроизводится только в Chrome.")
+    @DisplayName("Заказ в Chrome — отключён до  исправления бага (баг найден автотестом)")
     void orderInChromeDisabledUntilBugFixed() {
         mainPage.clickOrderTop();
-        mainPage.fillOrderForm("Тест", "Багов", "ул. Тестовая 1", "+79000000000");
+        mainPage.fillOrderForm("Тест", "Багов ", "ул. Тестовая 1", "+79000000000");
         mainPage.confirmOrder();
 
         OrderModal modal = new OrderModal(driver);

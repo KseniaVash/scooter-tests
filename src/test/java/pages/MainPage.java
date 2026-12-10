@@ -18,9 +18,9 @@ public class MainPage {
     private final WebDriver driver;
     private final WebDriverWait wait;
 
-    public MainPage(WebDriver driver) {
+    public MainPage(WebDriver driver)  {
         this.driver = driver;
-        PageFactory.initElements(driver, this);
+        PageFactory.initElements(driver,  this);
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
@@ -52,7 +52,7 @@ public class MainPage {
     @FindBy(xpath = "//input[@placeholder='* Станция метро']")
     private WebElement metroField;
 
-    @FindBy(xpath = "(//input[contains(@placeholder,'Телефон: на него позвонит курьер')])[1]")
+    @FindBy(xpath = "(//input[contains(@placeholder,'Телефон: на него позвонит курьер ')])[1]")
     private WebElement phoneField;
 
     @FindBy(id = "subscription")
@@ -75,24 +75,24 @@ public class MainPage {
 
     public void acceptCookies() {
         List<WebElement> banners = driver.findElements(
-                By.xpath("//div[contains(@class,'CookieConsent')]")
+                By.xpath("//div[contains(@class ,'CookieConsent')]")
         );
         if (!banners.isEmpty()) {
             ((JavascriptExecutor) driver).executeScript(
-                    "document.querySelector('.App_CookieConsent__1yUIN').remove();"
+                    "document.querySelector('.App_CookieConsent__ 1yUIN').remove();"
             );
         }
     }
 
-    public void openFaqAnswer(int index) {
+    public void openFaqAnswer(int index)  {
         driver.findElement(
-                By.xpath("(//div[contains(@class,'accordion')]//div[contains(@class,'accordion__button')])[" + index + "]")
+                By.xpath("(//di v[contains(@class,'accordion')]//div[contains(@class,'accordion__button')])[" + index + "]")
         ).click();
     }
 
     public boolean isFaqAnswerVisible(int index) {
         List<WebElement> accordions = driver.findElements(
-                By.xpath("//div[contains(@class,'accordion')]")
+                By.xpath("//div[contains(@class,' accordion')]")
         );
         if (accordions.size() >= index) {
             return accordions.get(index - 1).isDisplayed();
@@ -100,8 +100,8 @@ public class MainPage {
         return false;
     }
 
-    public void fillOrderForm(String name, String surname, String address, String phone) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@placeholder='* Имя']")));
+    public void fillOrderForm(String name,  String surname, String address, String phone) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@placeholder='* Имя ']")));
         nameField.sendKeys(name);
         surnameField.sendKeys(surname);
         addressField.sendKeys(address);
@@ -114,7 +114,7 @@ public class MainPage {
         String[] texts = {"Заказать", "Подтвердить", "Отправить", "Далее"};
         WebElement clicked = null;
         for (String text : texts) {
-            List<WebElement> found = driver.findElements(By.xpath("//button[contains(text(),'" + text + "')]"));
+            List<WebElement> found  = driver.findElements(By.xpath("//button[contains(text(),'" + text + "')]"));
             for (WebElement el : found) {
                 if (el.isDisplayed()) {
                     clicked = el;
@@ -127,7 +127,7 @@ public class MainPage {
         }
         if (clicked == null) {
 
-            List<WebElement> any = driver.findElements(By.xpath("//button"));
+            List<WebElement> any =  driver.findElements(By.xpath("//button"));
             for (WebElement el : any) {
                 if (el.isDisplayed()) {
                     clicked = el;
@@ -137,8 +137,8 @@ public class MainPage {
         }
         if (clicked == null) {
             throw new NoSuchElementException(
-                    "Не найдена видимая кнопка отправки (Далее/Заказать/Подтвердить/Отправить). " +
-                            "Открыть F12 и посмотреть подробности."
+                    "Не найдена видимая кнопка  отправки (Далее/Заказать/Подтвердить/Отправить). " +
+                            "Открыть F12 и  посмотреть подробности."
             );
         }
         clicked.click();
