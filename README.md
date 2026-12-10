@@ -3,7 +3,7 @@
 Автотесты веб-приложения «Самокат» (стенд https://qa-scooter.education-services.ru)
 на Selenium WebDriver 4.21 + JUnit 5 (Java 11, Maven).
 
-## Структура проекта
+## Структура нашего проекта 
 
 - src/test/java/pages/ — Page Object, один класс на страницу/окно:
     - MainPage — главная страница и форма заказа; локаторы выписаны комментарием над каждым полем
