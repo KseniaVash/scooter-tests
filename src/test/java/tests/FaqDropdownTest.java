@@ -8,10 +8,10 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import pages.MainPage;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FaqDropdownTest {
-
     private WebDriver driver;
     private MainPage mainPage;
 
@@ -33,8 +33,14 @@ public class FaqDropdownTest {
     @org.junit.jupiter.api.DisplayName("Стрелочка вопроса открывает текст ответа")
     void faqItemOpensItsAnswer(int index) {
         mainPage.openFaqAnswer(index);
+
         assertTrue(mainPage.isFaqAnswerVisible(index),
                 "После клика по вопросу " + index + " должен показаться текст ответа");
+
+        String answerText = mainPage.getFaqAnswerText(index);
+        assertNotNull(answerText, "Текст ответа на вопрос " + index + " не должен быть null");
+        assertTrue(!answerText.isEmpty(),
+                "Текст ответа на вопрос " + index + " не должен быть пустым");
     }
 
     @AfterEach

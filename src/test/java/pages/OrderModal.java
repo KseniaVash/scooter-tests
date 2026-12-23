@@ -5,12 +5,15 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
 import java.util.List;
 
 public class OrderModal {
-
     private final WebDriver driver;
+    private final WebDriverWait wait;
 
     @FindBy(xpath = "//div[contains(@class,'modal')]//h2")
     private WebElement modalTitle;
@@ -24,45 +27,29 @@ public class OrderModal {
     public OrderModal(WebDriver driver) {
         this.driver = driver;
         PageFactory.initElements(driver, this);
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(5));
     }
 
     public boolean isSuccessDisplayed() {
-        System.out.println("=== DUMP OrderModal: что в DOM после отправки формы ===");
-        System.out.println("  div.modal: " + driver.findElements(By.xpath("//div[contains(@class,'modal')]")).size());
-        System.out.println("  любой текст 'успешно' (без класса): "
-                + driver.findElements(By.xpath("//*[contains(text(),'успешно')]")).size());
-        System.out.println("  любой текст 'Успешно' (с большой): "
-                + driver.findElements(By.xpath("//*[contains(text(),'успешно')]")).size());
-        System.out.println("  любой текст 'заказ' (без класса): "
-                + driver.findElements(By.xpath("//*[contains(text(),'заказ')]")).size());
-        System.out.println("  любой текст 'Заказ': "
-                + driver.findElements(By.xpath("//*[contains(text(),'заказ')]")).size());
-        System.out.println("  любой текст 'Готово': "
-                + driver.findElements(By.xpath("//*[contains(text(),'готово')]")).size());
-        System.out.println("  любой текст 'оформлен': "
-                + driver.findElements(By.xpath("//*[contains(text(),'оформлен')]")).size());
-
-        List<WebElement> candidates = driver.findElements(
-                By.xpath("//*[contains(text(),'успешно') or contains(text(),'успешно') or contains(text(),'заказ') or contains(text(),'аказ')]")
-        );
-        for (WebElement el : candidates) {
-            if (el.isDisplayed()) {
-                return true;
-            }
+        try {
+            WebElement modal = wait.until(ExpectedConditions.presenceOfElementLocated(
+                    By.xpath("//div[contains(@class,'modal')]//*[contains(text(),'успешно') or contains(text(),'Успешно') or contains(text(),'Готово') or contains(text(),'готово')]")
+            ));
+            return modal.isDisplayed();
+        } catch (Exception e) {
+            return false;
         }
+    }
 
-        List<WebElement> divs = driver.findElements(
-                By.xpath("//div[contains(text(),'успешно') or contains(text(),'успешно') or contains(text(),'отово') or contains(text(),'оформлен')]")
-        );
-        for (WebElement el : divs) {
-            if (el.isDisplayed()) {
-                return true;
-            }
+    public boolean isOrderTextPresent() {
+        try {
+            List<WebElement> elements = driver.findElements(
+                    By.xpath("//*[contains(text(),'заказ') or contains(text(),'Заказ')]")
+            );
+            return !elements.isEmpty();
+        } catch (Exception e) {
+            return false;
         }
-
-
-        System.out.println("=== OrderModal: ни одного видимого элемента с 'успешно'/'заказ'/'готово' не найдено ===");
-        return false;
     }
 
     public void close() {
