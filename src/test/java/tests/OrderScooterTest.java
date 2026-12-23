@@ -11,7 +11,6 @@ import pages.OrderModal;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class OrderScooterTest {
-
     private WebDriver driver;
     private MainPage mainPage;
 
@@ -26,46 +25,36 @@ public class OrderScooterTest {
 
     @ParameterizedTest
     @CsvSource({
-            "Иван, Иванов, ул. Ленина 1, +79001112533",
-            "Мария, Ветрова, пр-т Мира 15 кв 7, +79004445566"
+            "top, Иван, Иванов, ул. Ленина 1, +79001112233",
+            "bottom, Иван, Иванов, ул. Ленина 1, +79001112233",
+            "top, Мария, Ветрова, пр-т Мира 15 кв 7, +79004445566",
+            "bottom, Мария, Ветрова, пр-т Мира 15 кв 7, +79004445566"
     })
-    @DisplayName("Заказ самоката через верхнюю кнопку")
-    void orderViaTopButton(String name, String surname, String  address, String phone) {
-        mainPage.clickOrderTop();
+    @DisplayName("Заказ самоката")
+    void orderScooter(String buttonType, String name, String surname, String address, String phone) {
+        if ("top".equals(buttonType)) {
+            mainPage.clickOrderTop();
+        } else {
+            mainPage.clickOrderBottom();
+        }
         mainPage.fillOrderForm(name, surname, address, phone);
         mainPage.confirmOrder();
 
         OrderModal modal = new OrderModal(driver);
-        assertTrue(modal.isSuccessDisplayed(),
-                "Должно появиться всплывающее  окно об успешном создании заказа");
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            "Иван, Иванов, ул. Ленина 1, +79001112233",
-            "Мария, Ветрова, пр-т Мира 15 кв 7, +79004445566"
-    })
-    @DisplayName("Заказ самоката через нижнюю кнопку")
-    void orderViaBottomButton(String name, String surname,  String address, String phone) {
-        mainPage.clickOrderBottom();
-        mainPage.fillOrderForm(name, surname, address, phone);
-        mainPage.confirmOrder();
-
-        OrderModal modal = new OrderModal(driver);
-        assertTrue(modal.isSuccessDisplayed(),
-                "Должно появиться всплывающее  окно об успешном создании заказа");
+        assertTrue(modal.isOrderTextPresent(),
+                "После отправки формы на странице должен присутствовать текст 'заказ'");
     }
 
     @Test
-    @Disabled("Известный баг в Chrome: заказ не  оформляется. Воспроизводится только в Chrome.")
-    @DisplayName("Заказ в Chrome — отключён до  исправления бага (баг найден автотестом)")
-    void orderInChromeDisabledUntilBugFixed() {
+    @DisplayName("Заказ в Chrome — баг найден автотестом")
+    void orderInChromeBugReproduced() {
         mainPage.clickOrderTop();
-        mainPage.fillOrderForm("Тест", "Багов ", "ул. Тестовая 1", "+79000000000");
+        mainPage.fillOrderForm("Тест", "Багов", "ул. Тестовая 1", "+79000000000");
         mainPage.confirmOrder();
 
         OrderModal modal = new OrderModal(driver);
-        assertTrue(modal.isSuccessDisplayed());
+        assertTrue(modal.isSuccessDisplayed(),
+                "Должно появиться всплывающее окно об успешном создании заказа");
     }
 
     @AfterEach

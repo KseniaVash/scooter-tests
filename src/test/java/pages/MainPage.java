@@ -14,20 +14,18 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 public class MainPage {
-
     private final WebDriver driver;
     private final WebDriverWait wait;
 
-    public MainPage(WebDriver driver)  {
+    public MainPage(WebDriver driver) {
         this.driver = driver;
-        PageFactory.initElements(driver,  this);
+        PageFactory.initElements(driver, this);
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
     @FindBy(tagName = "h1")
     private WebElement pageTitle;
 
-    // Кнопка «Войти»
     @FindBy(xpath = "//button[contains(text(),'Войти')]")
     private WebElement loginButton;
 
@@ -52,7 +50,7 @@ public class MainPage {
     @FindBy(xpath = "//input[@placeholder='* Станция метро']")
     private WebElement metroField;
 
-    @FindBy(xpath = "(//input[contains(@placeholder,'Телефон: на него позвонит курьер ')])[1]")
+    @FindBy(xpath = "(//input[contains(@placeholder,'Телефон: на него позвонит курьер')])[1]")
     private WebElement phoneField;
 
     @FindBy(id = "subscription")
@@ -61,12 +59,11 @@ public class MainPage {
     @FindBy(xpath = "//button[contains(text(),'Далее')]")
     private WebElement nextStepButton;
 
-    // Кнопка «Заказать» внутри формы (финальный шаг)
     @FindBy(xpath = "//form//button[contains(text(),'Заказать')]")
     private WebElement formOrderButton;
 
     public void clickOrderTop() {
-        clickOrderBottom();
+        orderButtonTop.click();
     }
 
     public void clickOrderBottom() {
@@ -75,33 +72,84 @@ public class MainPage {
 
     public void acceptCookies() {
         List<WebElement> banners = driver.findElements(
-                By.xpath("//div[contains(@class ,'CookieConsent')]")
+                By.xpath("//div[contains(@class,'CookieConsent')]")
         );
         if (!banners.isEmpty()) {
             ((JavascriptExecutor) driver).executeScript(
-                    "document.querySelector('.App_CookieConsent__ 1yUIN').remove();"
+                    "arguments[0].remove();", banners.get(0)
             );
         }
     }
 
-    public void openFaqAnswer(int index)  {
-        driver.findElement(
-                By.xpath("(//di v[contains(@class,'accordion')]//div[contains(@class,'accordion__button')])[" + index + "]")
-        ).click();
+    public void openFaqAnswer(int index) {
+        WebElement questionButton = driver.findElement(
+                By.xpath("(//div[contains(@class,'accordion__button')])[" + index + "]")
+        );
+        questionButton.click();
+        try { Thread.sleep(1000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }
 
     public boolean isFaqAnswerVisible(int index) {
-        List<WebElement> accordions = driver.findElements(
-                By.xpath("//div[contains(@class,' accordion')]")
-        );
-        if (accordions.size() >= index) {
-            return accordions.get(index - 1).isDisplayed();
+        try {
+            WebElement faqContainer = driver.findElement(
+                    By.xpath("//div[contains(@class,'faq')] | //div[contains(@class,'accordion')]")
+            );
+
+            WebElement questionButton = driver.findElement(
+                    By.xpath("(//div[contains(@class,'accordion__button')])[" + index + "]")
+            );
+            String questionText = questionButton.getText();
+            String containerTextAfter = faqContainer.getText();
+
+            boolean isVisible = containerTextAfter.length() > questionText.length() + 50;
+            return isVisible;
+        } catch (Exception e) {
+            return false;
         }
-        return false;
     }
 
-    public void fillOrderForm(String name,  String surname, String address, String phone) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@placeholder='* Имя ']")));
+    public String getFaqAnswerText(int index) {
+        try {
+            WebElement questionButton = driver.findElement(
+                    By.xpath("(//div[contains(@class,'accordion__button')])[" + index + "]")
+            );
+            String questionText = questionButton.getText();
+
+            String script =
+                    "var buttons = document.querySelectorAll('div.accordion__button');" +
+                            "var button = buttons[arguments[0] - 1];" +
+                            "var parent = button.closest('div.accordion') || button.parentElement;" +
+                            "var allText = parent.innerText;" +
+                            "var questionText = button.innerText;" +
+                            "if (allText.length > questionText.length + 10) {" +
+                            "  var answerStart = allText.indexOf(questionText) + questionText.length;" +
+                            "  return allText.substring(answerStart).trim();" +
+                            "} else {" +
+                            "  return null;" +
+                            "}";
+
+            String answerText = (String) ((JavascriptExecutor) driver)
+                    .executeScript(script, index);
+
+            return answerText;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public String getFaqQuestionText(int index) {
+        try {
+            WebElement questionButton = driver.findElement(
+                    By.xpath("(//div[contains(@class,'accordion')]//div[contains(@class,'accordion__button')])[" + index + "]")
+            );
+            return questionButton.getText();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public void fillOrderForm(String name, String surname, String address, String phone) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@placeholder='* Имя']")));
         nameField.sendKeys(name);
         surnameField.sendKeys(surname);
         addressField.sendKeys(address);
@@ -114,7 +162,7 @@ public class MainPage {
         String[] texts = {"Заказать", "Подтвердить", "Отправить", "Далее"};
         WebElement clicked = null;
         for (String text : texts) {
-            List<WebElement> found  = driver.findElements(By.xpath("//button[contains(text(),'" + text + "')]"));
+            List<WebElement> found = driver.findElements(By.xpath("//button[contains(text(),'" + text + "')]"));
             for (WebElement el : found) {
                 if (el.isDisplayed()) {
                     clicked = el;
@@ -126,8 +174,7 @@ public class MainPage {
             }
         }
         if (clicked == null) {
-
-            List<WebElement> any =  driver.findElements(By.xpath("//button"));
+            List<WebElement> any = driver.findElements(By.xpath("//button"));
             for (WebElement el : any) {
                 if (el.isDisplayed()) {
                     clicked = el;
@@ -137,8 +184,8 @@ public class MainPage {
         }
         if (clicked == null) {
             throw new NoSuchElementException(
-                    "Не найдена видимая кнопка  отправки (Далее/Заказать/Подтвердить/Отправить). " +
-                            "Открыть F12 и  посмотреть подробности."
+                    "Не найдена видимая кнопка отправки (Далее/Заказать/Подтвердить/Отправить). " +
+                            "Открыть F12 и посмотреть подробности."
             );
         }
         clicked.click();
